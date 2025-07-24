@@ -9,19 +9,44 @@ import VendorRegister from './pages/VendorRegister';
 import CustomerDashboard from './pages/CustomerDashboard';
 import VendorDashboard from './pages/VendorDashboard';
 import SuperAdminDashboard from './pages/SuperAdminDashboard';
+import PrivateRoute from './components/PrivateRoute';
 
 function App() {
   return (
     <Router>
       <Layout>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Dashboard />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/vendor/register" element={<VendorRegister />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/customer/dashboard" element={<CustomerDashboard />} />
-          <Route path="/vendor/dashboard" element={<VendorDashboard />} />
-          <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
+
+          {/* Protected Routes */}
+          <Route
+            path="/customer/dashboard"
+            element={
+              <PrivateRoute allowedRoles={['CUSTOMER']}>
+                <CustomerDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/vendor/dashboard"
+            element={
+              <PrivateRoute allowedRoles={['ADMIN']}>
+                <VendorDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/superadmin/dashboard"
+            element={
+              <PrivateRoute allowedRoles={['SUPERADMIN']}>
+                <SuperAdminDashboard />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </Layout>
     </Router>
