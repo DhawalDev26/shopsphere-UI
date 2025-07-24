@@ -16,10 +16,21 @@ const UserAvatarMenu = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
 
-  const token = localStorage.getItem('token');
-  const decode = token ? jwtDecode(token) : {};
-  const name = decode.name || 'User';
-  const email = decode.sub || 'user@example.com';
+  let name = 'User';
+  let email = 'user@example.com';
+
+  try {
+    const token = localStorage.getItem('token');
+    if (token) {
+      const decoded = jwtDecode(token);
+      name = decoded?.name || 'User';
+      email = decoded?.sub || 'user@example.com';
+    }
+  } catch (err) {
+    console.error("Invalid token:", err.message);
+    localStorage.removeItem("token");
+    // Optional: redirect or show guest menu
+  }
 
   const handleOpen = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
@@ -33,7 +44,7 @@ const UserAvatarMenu = () => {
     <Box>
       <Tooltip title="Profile">
         <IconButton onClick={handleOpen}>
-          <Avatar alt={name} src="/default-avatar.png" /> {/* Replace with image if available */}
+          <Avatar alt={name} src="/default-avatar.png" />
         </IconButton>
       </Tooltip>
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
