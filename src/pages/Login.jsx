@@ -7,9 +7,10 @@ import {
   Typography,
   Alert
 } from '@mui/material';
-import axios from 'axios';
+import axios, { HttpStatusCode } from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
+import { Http } from '@mui/icons-material';
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -38,29 +39,28 @@ const Login = () => {
         email: formData.email.trim(),
         password: formData.password.trim()
       });
-
-      // Assuming your API returns a success message or token
-      setMessage('Login successful');
+      if (res.status == HttpStatusCode.Ok) {
+        setMessage("Login Successful");
+      }
       const token = res.data.body;
       localStorage.setItem('token', token);
 
       const decode = jwtDecode(token);
-
-      const role = decode.roles?.[0]?.name; 
+      const role = decode.roles?.[0]?.name;
       setTimeout(() => {
         if (role === "CUSTOMER") {
           navigate("/customer/dashboard");
         } else if (role === "ADMIN") {
           navigate("/vendor/dashboard");
-        } else if(role=="SUPERADMIN"){
+        } else if (role == "SUPERADMIN") {
           navigate("/superadmin/dashboard")
-        }else{
-navigate("/"); // fallback
+        } else {
+          navigate("/"); // fallback
         }
       }, 1000);
     } catch (err) {
       console.error(err);
-      setError('Invalid email or password');
+      setError(err.response?.data?.message || "Login failed. Please try again.");
     }
   };
 
