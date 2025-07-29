@@ -26,7 +26,6 @@ import {
 
 import { jwtDecode } from 'jwt-decode';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 const SuperAdminDashboard = () => {
@@ -108,10 +107,6 @@ const SuperAdminDashboard = () => {
         } catch (err) {
             console.error("Error fetching user by ID:", err);
         }
-    };
-
-    const handleEdit = (user) => {
-        console.log('Edit user:', user);
     };
 
     const handleDelete = (user) => {
@@ -227,9 +222,6 @@ const SuperAdminDashboard = () => {
                                     <TableCell align="center">
                                         <IconButton color="primary" onClick={() => handleView(user)}>
                                             <VisibilityIcon />
-                                        </IconButton>
-                                        <IconButton color="warning" onClick={() => handleEdit(user)}>
-                                            <EditIcon />
                                         </IconButton>
                                         <IconButton color="error" onClick={() => handleDelete(user)}>
                                             <DeleteIcon />

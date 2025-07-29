@@ -5,29 +5,27 @@ import {
   TextField,
   Button,
   Typography,
-  Alert
+  Alert,
+  Link,
 } from '@mui/material';
 import axios, { HttpStatusCode } from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
-import { Http } from '@mui/icons-material';
+import ForgotPasswordDialog from '../components/ForgotPasswordDialog';
 
 const Login = () => {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [openForgot, setOpenForgot] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     }));
   };
-
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,30 +35,36 @@ const Login = () => {
     try {
       const res = await axios.post('http://localhost:8081/auth/login', {
         email: formData.email.trim(),
-        password: formData.password.trim()
+        password: formData.password.trim(),
       });
-      if (res.status == HttpStatusCode.Ok) {
-        setMessage("Login Successful");
-      }
+
       const token = res.data.body;
+      if (!token) {
+        setError('Invalid credentials');
+        return;
+      }
+
       localStorage.setItem('token', token);
+      setMessage('Login Successful');
 
       const decode = jwtDecode(token);
       const role = decode.roles?.[0]?.name;
+
       setTimeout(() => {
-        if (role === "CUSTOMER") {
-          navigate("/customer/dashboard");
-        } else if (role === "ADMIN") {
-          navigate("/vendor/dashboard");
-        } else if (role == "SUPERADMIN") {
-          navigate("/superadmin/dashboard")
+        if (role === 'CUSTOMER') {
+          navigate('/customer/dashboard');
+        } else if (role === 'ADMIN') {
+          navigate('/vendor/dashboard');
+        } else if (role === 'SUPERADMIN') {
+          navigate('/superadmin/dashboard');
         } else {
-          navigate("/"); // fallback
+          navigate('/');
         }
       }, 1000);
+
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Login failed. Please try again.");
+      setError(err.response?.data?.message || 'Login failed. Please try again.');
     }
   };
 
@@ -95,16 +99,19 @@ const Login = () => {
             sx={{ mb: 3 }}
             required
           />
-          <Button
-            variant="contained"
-            color="primary"
-            type="submit"
-            fullWidth
-          >
+          <Button variant="contained" color="primary" type="submit" fullWidth>
             Login
           </Button>
         </form>
+
+        <Box textAlign="right" sx={{ mt: 1 }}>
+          <Link component="button" variant="body2" onClick={() => setOpenForgot(true)}>
+            Forgot Password?
+          </Link>
+        </Box>
       </Box>
+
+      <ForgotPasswordDialog open={openForgot} onClose={() => setOpenForgot(false)} />
     </Container>
   );
 };
