@@ -10,7 +10,7 @@ import CustomerDashboard from './pages/CustomerDashboard';
 import VendorDashboard from './pages/VendorDashboard';
 import SuperAdminDashboard from './pages/SuperAdminDashboard';
 import PrivateRoute from './components/PrivateRoute';
-import ResetPassword from './pages/ResetPassword'; 
+import ResetPassword from './pages/ResetPassword';
 
 function App() {
   return (
@@ -22,7 +22,7 @@ function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPassword />} /> 
-
+          <Route path="/vendor/register" element={<VendorRegister />} />
           {/* Protected Routes */}
           <Route
             path="/customer/dashboard"

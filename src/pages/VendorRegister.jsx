@@ -65,11 +65,22 @@ const VendorRegister = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:8081/auth/vendorsregister', form);
-      setSuccess(true);
-      setError('');
+      const res = await axios.post('http://localhost:8081/auth/vendorsregister', form);
+      const { status, message, body } = res.data;
+
+      if (status === 'CREATED') {
+        setSuccess(true);
+        setError('');
+      } else if (status === 'BAD_REQUEST' || status === 'FOUND') {
+        setError(message || 'Registration failed.');
+        setSuccess(false);
+      } else {
+        setError('Something went wrong. Please try again.');
+        setSuccess(false);
+      }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed.');
+      // Catch actual request/connection errors
+      setError('Server not reachable. Please try again later.');
       setSuccess(false);
     }
   };
