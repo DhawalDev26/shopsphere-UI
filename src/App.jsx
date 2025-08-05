@@ -11,6 +11,9 @@ import VendorDashboard from './pages/VendorDashboard';
 import SuperAdminDashboard from './pages/SuperAdminDashboard';
 import PrivateRoute from './components/PrivateRoute';
 import ResetPassword from './pages/ResetPassword';
+import AddProduct from './pages/AddProduct';
+import ProductDetails from './pages/ProductDetails';
+import EditProductPage from './pages/EditPage';
 
 function App() {
   return (
@@ -21,8 +24,10 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/reset-password" element={<ResetPassword />} /> 
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/vendor/register" element={<VendorRegister />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/products/edit/:id" element={<EditProductPage />} />
           {/* Protected Routes */}
           <Route
             path="/customer/dashboard"
@@ -45,6 +50,14 @@ function App() {
             element={
               <PrivateRoute allowedRoles={['SUPERADMIN']}>
                 <SuperAdminDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/vendor/add-product"
+            element={
+              <PrivateRoute allowedRoles={['ADMIN']}>
+                <AddProduct />
               </PrivateRoute>
             }
           />
