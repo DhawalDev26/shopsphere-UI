@@ -14,6 +14,8 @@ import ResetPassword from './pages/ResetPassword';
 import AddProduct from './pages/AddProduct';
 import ProductDetails from './pages/ProductDetails';
 import EditProductPage from './pages/EditPage';
+import UserProfile from './pages/UserProfile';
+import EditUserProfile from './pages/EditUserProfile';
 
 function App() {
   return (
@@ -24,10 +26,12 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/profile" element={<UserProfile />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/vendor/register" element={<VendorRegister />} />
           <Route path="/products/:id" element={<ProductDetails />} />
-          <Route path="/products/edit/:id" element={<EditProductPage />} />
+         <Route path="/edit-profile" element={<EditUserProfile />} /> {/* ✅ New route */}
+         <Route path="/products/edit/:id" element={<EditProductPage />} />
           {/* Protected Routes */}
           <Route
             path="/customer/dashboard"

@@ -12,9 +12,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 
-const token = localStorage.getItem('token');
-const decode = jwtDecode(token);
-const tenantId = decode.userId;
 const ProductCard = ({ product, onDeleteSuccess }) => {
   const navigate = useNavigate();
   const {
@@ -25,6 +22,21 @@ const ProductCard = ({ product, onDeleteSuccess }) => {
     finalPrice,
     images,
   } = product;
+
+  // Decode token safely inside the component
+  const token = localStorage.getItem('token');
+  let tenantId = null;
+
+  try {
+    if (token && typeof token === 'string') {
+      const decoded = jwtDecode(token);
+      tenantId = decoded?.userId;
+    }
+  } catch (err) {
+    console.error("Invalid token:", err.message);
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+  }
 
   const handleCardClick = () => {
     navigate(`/products/${id}`);
@@ -41,37 +53,32 @@ const ProductCard = ({ product, onDeleteSuccess }) => {
   };
 
   const handleDeleteClick = async (e) => {
-    e.stopPropagation(); // Prevents the event from bubbling up to the Card click handler
-    const confirmDelete = window.confirm('Are you sure you want to delete this product?'); // Confirmation dialog
+    e.stopPropagation();
 
-    if (!confirmDelete) return; // Exit if the user cancels
+    const confirmDelete = window.confirm('Are you sure you want to delete this product?');
+    if (!confirmDelete) return;
 
     try {
-      // Make DELETE request to your API
       const response = await axios.delete(`http://localhost:8082/products/delete`, {
         params: {
-          id,       // Product ID to delete
-          tenantId, // Tenant ID to ensure proper context
+          id,
+          tenantId,
         },
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      // If successful, notify the user
       alert('Product deleted successfully');
 
-      // Callback function to inform parent component of deletion
       if (onDeleteSuccess) {
-        onDeleteSuccess(id); // This should trigger a state update in the parent component
+        onDeleteSuccess(id);
       }
     } catch (error) {
-      // Log the error and notify the user of failure
       console.error('Delete failed:', error);
       alert('Failed to delete product');
     }
   };
-
 
   return (
     <Card

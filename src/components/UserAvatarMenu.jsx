@@ -1,5 +1,4 @@
-// src/components/UserAvatarMenu.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Avatar,
   Menu,
@@ -11,10 +10,12 @@ import {
   Divider
 } from '@mui/material';
 import { jwtDecode } from 'jwt-decode';
+import { useNavigate } from 'react-router-dom'; // Add this
 
 const UserAvatarMenu = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
+  const navigate = useNavigate(); // Hook to navigate
 
   let name = 'User';
   let email = 'user@example.com';
@@ -29,7 +30,6 @@ const UserAvatarMenu = () => {
   } catch (err) {
     console.error("Invalid token:", err.message);
     localStorage.removeItem("token");
-    // Optional: redirect or show guest menu
   }
 
   const handleOpen = (event) => setAnchorEl(event.currentTarget);
@@ -37,7 +37,15 @@ const UserAvatarMenu = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = "/login";
+    // window.location.href = "/login";
+    navigate("/login");
+  };
+
+  const handleViewProfile = () => {
+    console.log("profile clicked");
+    // handleClose(); // Close the menu before navigation
+    navigate('/profile'); // Navigate to profile page
+    // window.location.href = "/login";
   };
 
   return (
@@ -53,6 +61,7 @@ const UserAvatarMenu = () => {
           <Typography variant="body2" color="text.secondary">{email}</Typography>
         </Box>
         <Divider />
+        <MenuItem onClick={handleViewProfile}>View Profile</MenuItem>
         <MenuItem onClick={handleLogout}>Logout</MenuItem>
       </Menu>
     </Box>
@@ -60,3 +69,4 @@ const UserAvatarMenu = () => {
 };
 
 export default UserAvatarMenu;
+
